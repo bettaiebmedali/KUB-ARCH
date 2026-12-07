@@ -1,0 +1,14 @@
+# Défi 5 : ce pod n'est jamais placé sur un nœud. Pourquoi ?
+apiVersion: v1
+kind: Pod
+metadata:
+  name: casse-5
+  labels: {defi: depannage}
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      resources:
+        requests:
+          cpu: "1"
+          memory: 64Mi

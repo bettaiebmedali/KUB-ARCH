@@ -1,0 +1,7 @@
+# TP 13 : un espace de noms dédié à l'application complète
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: catalogue-prod
+  labels:
+    app: catalogue

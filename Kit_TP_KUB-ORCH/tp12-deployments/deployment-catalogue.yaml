@@ -1,0 +1,39 @@
+# TP 12 : un Deployment gère les versions successives (ReplicaSets) du Catalogue
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+  labels: {app: catalogue}
+  annotations:
+    kubernetes.io/change-cause: "Version 1.0.0 : premier déploiement"
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: catalogue
+      tier: web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1           # au plus 1 pod en plus pendant la mise à jour
+      maxUnavailable: 0     # jamais moins de 3 pods prêts
+  template:
+    metadata:
+      labels:
+        app: catalogue
+        tier: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: catalogue:1.0.0
+          ports: [{containerPort: 5000}]
+          readinessProbe: {httpGet: {path: /ready, port: 5000}, periodSeconds: 3}
+          livenessProbe: {httpGet: {path: /health, port: 5000}, periodSeconds: 10}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false

@@ -1,0 +1,57 @@
+# TP 13 : l'application web, 3 répliques sans état, et son Service NodePort
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: catalogue-prod
+  annotations:
+    kubernetes.io/change-cause: "Version 1.0.0"
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: catalogue, tier: web}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: catalogue, tier: web}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: catalogue:1.0.0
+          ports: [{containerPort: 5000, name: http}]
+          envFrom:
+            - configMapRef: {name: web-config}
+          env:
+            - name: DB_NAME
+              valueFrom: {secretKeyRef: {name: base-identifiants, key: POSTGRES_DB}}
+            - name: DB_USER
+              valueFrom: {secretKeyRef: {name: base-identifiants, key: POSTGRES_USER}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: base-identifiants, key: POSTGRES_PASSWORD}}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /health, port: http}, periodSeconds: 10}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          # Laisse le temps au Service de retirer le pod avant son arrêt :
+          # sans cette pause, quelques requêtes échouent pendant une mise à jour.
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: catalogue-prod
+spec:
+  type: NodePort
+  selector: {app: catalogue, tier: web}
+  ports:
+    - {name: http, port: 80, targetPort: http, nodePort: 30090}

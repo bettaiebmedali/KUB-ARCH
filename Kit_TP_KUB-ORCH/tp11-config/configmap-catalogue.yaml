@@ -1,0 +1,15 @@
+# TP 11 : la configuration du Catalogue, hors de l'image
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalogue-config
+data:
+  MESSAGE_ACCUEIL: "Bonjour depuis une ConfigMap"
+  NIVEAU_JOURNAL: "DEBUG"
+  # Clé avec un point : parfaite comme nom de fichier monté dans /etc/catalogue.
+  # Depuis Kubernetes 1.32 (réglage par défaut), envFrom l'injecte aussi en variable ; un shell
+  # ne sait pas la lire : réservez les MAJUSCULES_SOULIGNÉES aux variables.
+  reglages.properties: |
+    remise.groupe=10
+    seuil.groupe=3
+    devise=EUR

@@ -1,0 +1,12 @@
+# Défi 1 : ce pod ne démarre pas. Pourquoi ?
+apiVersion: v1
+kind: Pod
+metadata:
+  name: casse-1
+  labels: {defi: depannage}
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      ports:
+        - containerPort: 5000

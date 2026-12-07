@@ -1,0 +1,11 @@
+# TP 13 : la configuration de l'application web
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: catalogue-prod
+data:
+  DB_HOST: base            # le nom du Service de la base
+  DB_PORT: "5432"
+  REDIS_HOST: cache        # le nom du Service du cache
+  MESSAGE_ACCUEIL: "Bienvenue sur le Catalogue de production"

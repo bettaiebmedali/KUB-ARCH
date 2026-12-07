@@ -1,0 +1,57 @@
+# TP 13 : PostgreSQL en StatefulSet, avec son volume persistant et un Service « headless »
+apiVersion: v1
+kind: Service
+metadata:
+  name: base
+  namespace: catalogue-prod
+  labels: {app: catalogue, tier: base}
+spec:
+  clusterIP: None            # headless : un nom DNS stable par pod (base-0.base)
+  selector: {app: catalogue, tier: base}
+  ports:
+    - {name: postgres, port: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: base
+  namespace: catalogue-prod
+spec:
+  serviceName: base
+  replicas: 1
+  selector:
+    matchLabels: {app: catalogue, tier: base}
+  template:
+    metadata:
+      labels: {app: catalogue, tier: base}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{containerPort: 5432, name: postgres}]
+          envFrom:
+            - secretRef: {name: base-identifiants}
+          env:
+            - name: PGDATA                       # un sous-dossier du volume
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: donnees, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: init
+          configMap: {name: base-init}
+  volumeClaimTemplates:                          # un volume persistant par pod, conservé s'il est recréé
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

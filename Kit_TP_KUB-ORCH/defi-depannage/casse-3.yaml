@@ -1,0 +1,18 @@
+# Défi 3 : l'application répond, mais Kubernetes la redémarre régulièrement. Pourquoi ?
+apiVersion: v1
+kind: Pod
+metadata:
+  name: casse-3
+  labels: {defi: depannage}
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      ports:
+        - containerPort: 5000
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 5000
+        periodSeconds: 5
+        failureThreshold: 2

@@ -1,0 +1,28 @@
+# TP 11 : un pod qui reçoit sa configuration par variables d'environnement et par fichier
+apiVersion: v1
+kind: Pod
+metadata:
+  name: catalogue-config
+  labels: {app: catalogue-config}
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      ports: [{containerPort: 5000}]
+      envFrom:
+        - configMapRef:
+            name: catalogue-config        # toutes les clés valides deviennent des variables
+      env:
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: catalogue-secrets
+              key: API_KEY
+      volumeMounts:
+        - name: reglages
+          mountPath: /etc/catalogue       # chaque clé de la ConfigMap devient un fichier
+          readOnly: true
+  volumes:
+    - name: reglages
+      configMap:
+        name: catalogue-config

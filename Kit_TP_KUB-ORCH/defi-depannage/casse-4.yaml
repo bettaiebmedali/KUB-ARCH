@@ -1,0 +1,16 @@
+# Défi 4 : ce pod reste bloqué avant même de démarrer son conteneur. Pourquoi ?
+apiVersion: v1
+kind: Pod
+metadata:
+  name: casse-4
+  labels: {defi: depannage}
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      env:
+        - name: MESSAGE_ACCUEIL
+          valueFrom:
+            configMapKeyRef:
+              name: catalogue-reglages
+              key: message

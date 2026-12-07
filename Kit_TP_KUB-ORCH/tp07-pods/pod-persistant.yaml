@@ -1,0 +1,17 @@
+# TP 7 : un pod qui écrit sur le volume persistant « donnees »
+apiVersion: v1
+kind: Pod
+metadata:
+  name: persistant
+spec:
+  containers:
+    - name: ecrivain
+      image: busybox:1.37
+      command: ["sh", "-c", "echo \"$(date) : écrit par $(hostname)\" >> /donnees/historique.txt; sleep 3600"]
+      volumeMounts:
+        - name: stockage
+          mountPath: /donnees
+  volumes:
+    - name: stockage
+      persistentVolumeClaim:
+        claimName: donnees

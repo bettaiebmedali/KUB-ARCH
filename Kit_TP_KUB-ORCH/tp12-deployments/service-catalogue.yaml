@@ -1,0 +1,13 @@
+# TP 12 : le Service devant les pods du Deployment (identique à celui du TP 9)
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+spec:
+  selector:
+    app: catalogue
+    tier: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000

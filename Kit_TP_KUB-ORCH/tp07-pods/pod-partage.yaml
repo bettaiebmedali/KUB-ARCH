@@ -1,0 +1,24 @@
+# TP 7 : deux conteneurs dans un même pod partagent un volume emptyDir
+apiVersion: v1
+kind: Pod
+metadata:
+  name: partage
+  labels:
+    app: demo-volume
+spec:
+  containers:
+    - name: ecrivain
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do date >> /donnees/journal.txt; sleep 5; done"]
+      volumeMounts:
+        - name: commun
+          mountPath: /donnees
+    - name: lecteur
+      image: busybox:1.37
+      command: ["sh", "-c", "touch /donnees/journal.txt; tail -f /donnees/journal.txt"]
+      volumeMounts:
+        - name: commun
+          mountPath: /donnees
+  volumes:
+    - name: commun
+      emptyDir: {}            # créé avec le pod, supprimé avec lui

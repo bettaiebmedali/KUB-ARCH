@@ -1,0 +1,14 @@
+# TP 9 : un Service ClusterIP, adresse stable et nom DNS devant les pods app=catalogue, tier=web
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+spec:
+  type: ClusterIP
+  selector:
+    app: catalogue
+    tier: web
+  ports:
+    - name: http
+      port: 80            # port du service
+      targetPort: 5000    # port du conteneur

@@ -1,0 +1,24 @@
+# TP 7 : un premier pod décrit dans un manifeste
+apiVersion: v1
+kind: Pod
+metadata:
+  name: catalogue
+  labels:
+    app: catalogue
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      ports:
+        - containerPort: 5000
+      env:
+        - name: MESSAGE_ACCUEIL
+          value: "Bonjour depuis un pod Kubernetes"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi

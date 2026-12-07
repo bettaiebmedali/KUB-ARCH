@@ -1,0 +1,26 @@
+# TP 10 : une ReplicaSet maintient en permanence 3 pods du Catalogue
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: catalogue
+  labels: {app: catalogue}
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: catalogue
+      tier: web
+  template:                 # le modèle des pods à créer
+    metadata:
+      labels:
+        app: catalogue
+        tier: web
+    spec:
+      containers:
+        - name: web
+          image: catalogue:1.0.0
+          ports: [{containerPort: 5000}]
+          readinessProbe: {httpGet: {path: /ready, port: 5000}, periodSeconds: 5}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}   # indispensable pour l'autoscaling sur le CPU
+            limits: {cpu: 500m, memory: 128Mi}

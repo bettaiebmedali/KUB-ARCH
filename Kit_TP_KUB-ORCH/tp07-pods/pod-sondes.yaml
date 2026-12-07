@@ -1,0 +1,31 @@
+# TP 7 : un pod avec ses sondes de vivacité (liveness) et de disponibilité (readiness)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: catalogue-sondes
+  labels:
+    app: catalogue
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: catalogue:1.0.0
+      ports:
+        - containerPort: 5000
+      livenessProbe:            # échec répété : le conteneur est redémarré
+        httpGet:
+          path: /health
+          port: 5000
+        periodSeconds: 5
+        failureThreshold: 3
+      readinessProbe:           # échec : le pod est retiré des services, sans redémarrage
+        httpGet:
+          path: /ready
+          port: 5000
+        periodSeconds: 5
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          memory: 128Mi

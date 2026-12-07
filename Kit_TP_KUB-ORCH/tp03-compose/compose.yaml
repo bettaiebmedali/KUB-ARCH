@@ -1,0 +1,43 @@
+# TP 3 : le Catalogue, sa base PostgreSQL et son cache Redis, décrits dans un seul fichier
+services:
+  web:
+    build:
+      context: ../app
+      args:
+        VERSION: ${VERSION:-1.0.0}
+    image: catalogue:${VERSION:-1.0.0}
+    ports:
+      - "5000-5002:5000"        # une plage de ports : jusqu'à 3 répliques (--scale web=3)
+    environment:
+      DB_HOST: db
+      DB_NAME: catalogue
+      DB_USER: catalogue
+      DB_PASSWORD: catalogue    # TP uniquement : jamais de mot de passe en clair en production
+      REDIS_HOST: cache
+      MESSAGE_ACCUEIL: "Bonjour depuis Docker Compose"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    restart: on-failure
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: catalogue
+      POSTGRES_USER: catalogue
+      POSTGRES_PASSWORD: catalogue
+    volumes:
+      - donnees:/var/lib/postgresql/data
+      - ../app/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catalogue -d catalogue"]
+      interval: 5s
+      retries: 10
+
+  cache:
+    image: redis:8-alpine
+
+volumes:
+  donnees:

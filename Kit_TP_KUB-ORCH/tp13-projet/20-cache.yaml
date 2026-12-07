@@ -1,0 +1,34 @@
+# TP 13 : Redis, la base en mémoire (cache et compteur de visites)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+  namespace: catalogue-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: catalogue, tier: cache}
+  template:
+    metadata:
+      labels: {app: catalogue, tier: cache}
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          ports: [{containerPort: 6379, name: redis}]
+          readinessProbe:
+            tcpSocket: {port: 6379}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache
+  namespace: catalogue-prod
+spec:
+  selector: {app: catalogue, tier: cache}
+  ports:
+    - {name: redis, port: 6379}
