@@ -12,7 +12,7 @@ spec:
         - containerPort: 5000
       livenessProbe:
         httpGet:
-          path: /health
+          path: /sante
           port: 5000
         periodSeconds: 5
         failureThreshold: 2

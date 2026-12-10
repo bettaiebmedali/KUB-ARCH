@@ -7,6 +7,6 @@ metadata:
 spec:
   containers:
     - name: web
-      image: catalogue:1.0.0
+      image: catalogue:1.0.O
       ports:
         - containerPort: 5000

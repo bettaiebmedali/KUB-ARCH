@@ -11,4 +11,4 @@ spec:
       resources:
         requests:
           cpu: "1"
-          memory: 64Mi
+          memory: 64Gi

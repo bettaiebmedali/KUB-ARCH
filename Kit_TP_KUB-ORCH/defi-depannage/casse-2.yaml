@@ -3,18 +3,9 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: casse-2
-  labels:
-    defi: depannage
+  labels: {defi: depannage}
 spec:
   containers:
     - name: tache
       image: busybox:1.37
-      command:
-        - sh
-        - -c
-        - |
-          mkdir -p /config
-          echo "ENVIRONNEMENT=PRODUCTION" > /config/parametres.txt
-          echo "Lecture de /config/parametres.txt"
-          cat /config/parametres.txt
-          sleep 3600
+      command: ["sh", "-c", "echo 'Lecture de /config/parametres.txt'; cat /config/parametres.txt && sleep 3600"]
